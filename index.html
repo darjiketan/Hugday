@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hug Day – Komal 🤗❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Outfit&display=swap');
+
+body{
+    margin:0;
+    font-family:'Outfit',sans-serif;
+    background:radial-gradient(circle at top,#ffe3ec,#ff9aa2);
+    height:100vh;
+    overflow:hidden;
+    color:#6b1b3a;
+}
+
+.center{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+}
+
+.hidden{display:none;}
+.love{font-family:'Pacifico',cursive;}
+
+button{
+    margin-top:28px;
+    padding:15px 40px;
+    border:none;
+    border-radius:45px;
+    background:linear-gradient(135deg,#ff4f81,#ff85a1);
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.hugWrap{
+    position:relative;
+    width:220px;
+    height:200px;
+    margin-bottom:15px;
+}
+
+.arm{
+    position:absolute;
+    width:90px;
+    height:150px;
+    background:#ff7aa2;
+    border-radius:80px;
+    top:25px;
+}
+
+.left{
+    left:0;
+    transform-origin:right center;
+    animation:leftHug 2.8s infinite ease-in-out;
+}
+
+.right{
+    right:0;
+    transform-origin:left center;
+    animation:rightHug 2.8s infinite ease-in-out;
+}
+
+.heart{
+    position:absolute;
+    left:50%;
+    top:60px;
+    transform:translateX(-50%);
+    font-size:48px;
+    animation:heartbeat 1.2s infinite;
+}
+
+@keyframes leftHug{
+    0%,100%{transform:rotate(0deg);}
+    50%{transform:rotate(32deg);}
+}
+
+@keyframes rightHug{
+    0%,100%{transform:rotate(0deg);}
+    50%{transform:rotate(-32deg);}
+}
+
+@keyframes heartbeat{
+    0%{transform:translateX(-50%) scale(1);}
+    25%{transform:translateX(-50%) scale(1.2);}
+    50%{transform:translateX(-50%) scale(1);}
+    75%{transform:translateX(-50%) scale(1.25);}
+}
+
+.glow{
+    animation:glowPulse 2s infinite;
+}
+
+@keyframes glowPulse{
+    0%,100%{box-shadow:inset 0 0 0 rgba(255,255,255,0);}
+    50%{box-shadow:inset 0 0 120px rgba(255,255,255,0.35);}
+}
+
+.float{
+    position:fixed;
+    top:-20px;
+    animation:fall linear infinite;
+    pointer-events:none;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh) rotate(360deg);
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" loop></audio>
+
+<!-- SCENE 1 -->
+<div id="s1" class="center">
+    <h1 class="love" style="font-size:48px;">Hug Day</h1>
+    <p>Komal, ek warm hug tumhare naam 🤍</p>
+    <button onclick="start()">Come Closer 🤗</button>
+</div>
+
+<!-- SCENE 2 -->
+<div id="s2" class="center hidden glow">
+    <div class="hugWrap">
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="heart">❤️</div>
+    </div>
+
+    <h2 class="love" style="font-size:40px;">This Hug is Real</h2>
+    <p id="msg" style="font-size:19px;max-width:330px;min-height:80px;"></p>
+
+    <button onclick="final()">Never Let Go 💖</button>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="center hidden">
+    <div style="font-size:140px;">🤗💞</div>
+    <h2 class="love" style="font-size:42px;">Forever Hug</h2>
+    <p style="font-size:20px;max-width:330px;">
+        From this hug,<br>
+        all fears fade away,<br>
+        only love remains 💫<br><br>
+        Happy Hug Day Komal ❤️
+    </p>
+</div>
+
+<script>
+const music=document.getElementById("bgm");
+
+/* 🎵 SONG LIST */
+const songs=[
+ "romantic.mp3",
+ "romantic2.mp3",
+ "romantic3.mp3",
+ "romantic4.mp3"
+];
+
+/* 💖 EMOTIONAL HUG MESSAGES */
+const messages=[
+ "Jab duniya thaka de, meri baahon ka hug tumhe phir se jeena sikha de 🤍",
+ "Ye hug sirf baahon ka nahi, meri care aur protection ka ehsaas hai 🤗",
+ "Tumhari khamoshi bhi main mehsoos karta hoon, is hug mein sab keh deta hoon 💞",
+ "Har darr, har tension, meri baahon mein aake chup ho jaata hai 🤍",
+ "Chahe kuch bhi ho, ye hug hamesha tumhara safe place rahega 🤞💖"
+];
+
+let msgIndex=0, charIndex=0;
+let floatingStarted=false;
+let changedSong=false;
+
+function playSong(n){
+    music.pause();
+    music.src=songs[n];
+    music.volume=0.7;
+    music.play().catch(()=>{});
+}
+
+function show(id){
+    document.querySelectorAll(".center").forEach(s=>s.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+}
+
+function start(){
+    playSong(0);               // 🎵 romantic.mp3
+    show("s2");
+
+    document.getElementById("msg").innerHTML="";
+    msgIndex=0;
+    charIndex=0;
+    changedSong=false;
+
+    if(!floatingStarted){
+        startFloating();
+        floatingStarted=true;
+    }
+
+    playSong(1);               // 🎵 romantic2.mp3
+    typeMsg();
+}
+
+function typeMsg(){
+    const text=messages[msgIndex];
+
+    if(!changedSong && msgIndex===1){
+        playSong(2);           // 🎵 romantic3.mp3
+        changedSong=true;
+    }
+
+    if(charIndex<text.length){
+        document.getElementById("msg").innerHTML+=text[charIndex++];
+        setTimeout(typeMsg,45);
+    }else{
+        setTimeout(()=>{
+            document.getElementById("msg").innerHTML="";
+            charIndex=0;
+            msgIndex=(msgIndex+1)%messages.length;
+            typeMsg();
+        },1800);
+    }
+}
+
+function final(){
+    playSong(3);               // 🎵 romantic4.mp3
+    show("final");
+}
+
+function startFloating(){
+    setInterval(()=>{
+        const el=document.createElement("div");
+        el.className="float";
+        el.innerHTML=Math.random()>0.5?"💖":"🌸";
+        el.style.left=Math.random()*100+"vw";
+        el.style.fontSize=18+Math.random()*18+"px";
+        el.style.animationDuration=4+Math.random()*4+"s";
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(),9000);
+    },280);
+}
+</script>
+
+</body>
+</html>
